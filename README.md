@@ -1,7 +1,7 @@
 # Digital Logic
 
 A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
-XNOR, NOT, Half-adder, or 2-to-1 multiplexer and select **Load example** to start an interactive circuit. The half-adder shows one-bit sum and carry; the multiplexer uses Select to choose A (0) or B (1).
+XNOR, NOT, Half-adder, Full adder, or 2-to-1 multiplexer and select **Load example** to start an interactive circuit. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
 example starts a new unsaved circuit; it does not overwrite the previous
 file. Open or save DigitalJS JSON through My files; edit that JSON and run it
