@@ -1,7 +1,14 @@
 # Digital Logic
 
-A browser-local DigitalJS circuit simulator. The included AND gate example
-has two interactive inputs and a lamp. Open or save DigitalJS JSON through My files; edit that JSON and run it to inspect other small digital circuits. New saves use `.logic.json` so Files opens them in Digital Logic. To import from your computer, upload in Files first. Invalid input leaves the existing editor and simulation intact, and unsaved edits prompt on close. Saving currently requires valid, supported JSON.
+A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
+XNOR or NOT and select **Load example** to start an interactive gate circuit.
+Toggle the inputs in the diagram and observe the output lamp. Loading an
+example starts a new unsaved circuit; it does not overwrite the previous
+file. Open or save DigitalJS JSON through My files; edit that JSON and run it
+to inspect other small digital circuits. New saves use `.logic.json` so Files
+opens them in Digital Logic. To import from your computer, upload in Files
+first. Invalid input leaves the existing editor and simulation intact, and
+unsaved edits prompt on close. Saving currently requires valid, supported JSON.
 This is a netlist viewer and simulator, not yet a drag-and-drop schematic
 editor, HDL compiler, analog solver, or MCU simulator. Only buttons, lamps, and basic gates in feed-forward circuits are supported;
 feedback, sequential devices and subcircuits are not yet supported. Large or malformed circuits can be slow, so this first version
@@ -30,8 +37,9 @@ shell:
 CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
 ```
 
-The test exercises a real AND gate, rejected feedback, save and reopen with a
-mock desktop file service, and close/reopen.
+The test exercises all seven example truth tables, declining example
+replacement, rejected feedback, save and reopen with a mock desktop file
+service, and close/reopen.
 
 For the separate registered-account integration test, start an isolated
 desktop preview using the same app bundle:
