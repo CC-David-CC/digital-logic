@@ -2,3 +2,4 @@
 .logic-toolbar select,.logic-toolbar button{min-height:40px}.logic-example-description{margin:.1rem 0}@media(max-width:600px){.logic-toolbar select,.logic-toolbar button{min-height:44px}}
 
 .logic-truth-output{max-width:100%;overflow:auto;margin:.4rem 0}.logic-truth-output table{border-collapse:collapse;background:white}.logic-truth-output th,.logic-truth-output td{border:1px solid #bac5d4;padding:.3rem .65rem;text-align:center}.digital-logic details>button{min-height:44px;margin:.35rem 0}
+.logic-file-warning,.logic-truth-warning{margin:0;padding:8px;border:1px solid #b27a15;background:#fff4cf;color:#593900;line-height:1.4}.logic-file-warning[hidden],.logic-truth-warning[hidden]{display:none}
