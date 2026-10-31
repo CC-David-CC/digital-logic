@@ -15,6 +15,14 @@ feedback, sequential devices and subcircuits are not yet supported. Large or mal
 limits input size and device count. Save stores the circuit definition, not the
 transient simulator state.
 
+Open **Truth table** and select **Calculate truth table** to enumerate a
+combinational circuit from the current JSON draft. This uses a separate
+DigitalJS simulation and does not change the diagram's switches; select **Run**
+to update the diagram itself. The table supports one-bit gates, 1–6 buttons,
+and 1–16 lamps. `X` means an undefined signal, such as an unconnected input.
+Changing the draft clears the old table. It is a logic model, not timing,
+electrical, or hardware validation.
+
 DigitalJS 0.14.2 is BSD-2-Clause, jQuery 3.7.1 is MIT; see dependency notices
 and package lock for transitive licenses. Build dependencies are installed with
 `npm ci --prefix apps/system/digital-logic --ignore-scripts`. A hash-checked build patch omits DigitalJS’s jQuery UI dialog imports;
@@ -37,7 +45,7 @@ shell:
 CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
 ```
 
-The test exercises all seven example truth tables, declining example
+The test compares generated and interactive results for all seven gate examples, a half-adder, undefined signals, cancellation, declining example
 replacement, rejected feedback, save and reopen with a mock desktop file
 service, and close/reopen.
 
