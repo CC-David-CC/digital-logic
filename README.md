@@ -1,7 +1,7 @@
 # Digital Logic
 
 A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
-XNOR, NOT, Half-adder, Full adder, or 2-to-1 multiplexer and select **Load example** to start an interactive circuit. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
+XNOR, NOT, Half-adder, Full adder, 2-to-1 multiplexer, or 2-bit ripple-carry adder and select **Load example** to start an interactive circuit. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
 example starts a new unsaved circuit; it does not overwrite the previous
 file. Open or save DigitalJS JSON through My files; edit that JSON and run it
@@ -74,3 +74,5 @@ Local desktop and emulated-phone account tests and a live emulated-phone account
 Saved-circuit change notices and overwrite checks use account file metadata when available, so they do not need to reread the circuit just to check its version. Opening a circuit still reads its contents; newer or conflicting files must be resolved or saved separately.
 
 Circuit saves capture the JSON draft and destination when Save is selected. If either changes while storage is responding, the original snapshot is saved to the original destination and later edits remain unsaved.
+
+The **2-bit ripple-carry adder** connects a low-bit adder to a high-bit adder. Enter each two-bit number with A1/A0 and B1/B0; read the result as Carry out, Sum1, Sum0. Calculate its truth table to check all 16 combinations, or save the circuit and CSV to My files. Local desktop, emulated-phone and 4K and live emulated-phone account tests checked all truth-table rows and interactive input combinations, sync and reopening. This idealized logic model does not validate timing or a physical circuit.
