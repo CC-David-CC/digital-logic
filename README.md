@@ -1,7 +1,7 @@
 # Digital Logic
 
 A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
-XNOR or NOT and select **Load example** to start an interactive gate circuit.
+XNOR, NOT, Half-adder, or 2-to-1 multiplexer and select **Load example** to start an interactive circuit. The half-adder shows one-bit sum and carry; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
 example starts a new unsaved circuit; it does not overwrite the previous
 file. Open or save DigitalJS JSON through My files; edit that JSON and run it
@@ -45,7 +45,7 @@ shell:
 CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
 ```
 
-The test compares generated and interactive results for all seven gate examples, a half-adder, undefined signals, cancellation, declining example
+The test compares generated and interactive results for all seven gate examples, the half-adder and multiplexer, undefined signals, cancellation, declining example
 replacement, rejected feedback, save and reopen with a mock desktop file
 service, and close/reopen.
 
@@ -69,4 +69,4 @@ verifies server disk content after sync, closes the app, and reopens the file.
 default local addresses and isolated account-data path. Never point this
 test at production; it creates accounts and inspects local server files.
 
-Local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
+Local desktop and emulated-phone account tests and a live emulated-phone account test also save and reopen the half-adder and verify its truth table. Earlier local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
