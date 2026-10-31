@@ -72,3 +72,5 @@ test at production; it creates accounts and inspects local server files.
 Local desktop and emulated-phone account tests and a live emulated-phone account test also save and reopen the half-adder, save its truth table CSV, sync it and open it in Data Explorer. Earlier local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
 
 Saved-circuit change notices and overwrite checks use account file metadata when available, so they do not need to reread the circuit just to check its version. Opening a circuit still reads its contents; newer or conflicting files must be resolved or saved separately.
+
+Circuit saves capture the JSON draft and destination when Save is selected. If either changes while storage is responding, the original snapshot is saved to the original destination and later edits remain unsaved.
