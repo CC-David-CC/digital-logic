@@ -1,8 +1,7 @@
 # Digital Logic
 
 A browser-local DigitalJS circuit simulator. The included AND gate example
-has two interactive inputs and a lamp. Open or save DigitalJS JSON through My
-files; edit that JSON and run it to inspect other small digital circuits.
+has two interactive inputs and a lamp. Open or save DigitalJS JSON through My files; edit that JSON and run it to inspect other small digital circuits. New saves use `.logic.json` so Files opens them in Digital Logic. To import from your computer, upload in Files first. Invalid input leaves the existing editor and simulation intact, and unsaved edits prompt on close. Saving currently requires valid, supported JSON.
 This is a netlist viewer and simulator, not yet a drag-and-drop schematic
 editor, HDL compiler, analog solver, or MCU simulator. Only buttons, lamps, and basic gates in feed-forward circuits are supported;
 feedback, sequential devices and subcircuits are not yet supported. Large or malformed circuits can be slow, so this first version
@@ -53,3 +52,5 @@ verifies server disk content after sync, closes the app, and reopens the file.
 `CODI_TEST_URL`, `CODI_BROWSER_URL`, and `CODI_TEST_ACCOUNT_DIR` override the
 default local addresses and isolated account-data path. Never point this
 test at production; it creates accounts and inspects local server files.
+
+Local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
