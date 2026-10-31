@@ -1,0 +1,7 @@
+{
+  "name": "codi-digital-logic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {"digitaljs": "0.14.2", "jquery": "3.7.1"}
+}

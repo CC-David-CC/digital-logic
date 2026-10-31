@@ -1,0 +1,16 @@
+{
+  "patches": [
+    {
+      "path": "node_modules/digitaljs/src/index.mjs",
+      "sha256": "087fa418efa89cba6273da35493dc8970270a58f28dd5e9e574efe2255aac323",
+      "find": "import 'jquery-ui/themes/base/all.css';",
+      "replace": ""
+    },
+    {
+      "path": "node_modules/digitaljs/src/index.mjs",
+      "sha256": "087fa418efa89cba6273da35493dc8970270a58f28dd5e9e574efe2255aac323",
+      "find": "import 'jquery-ui/ui/widgets/dialog.js';",
+      "replace": ""
+    }
+  ]
+}

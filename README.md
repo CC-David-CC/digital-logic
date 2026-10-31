@@ -1,0 +1,55 @@
+# Digital Logic
+
+A browser-local DigitalJS circuit simulator. The included AND gate example
+has two interactive inputs and a lamp. Open or save DigitalJS JSON through My
+files; edit that JSON and run it to inspect other small digital circuits.
+This is a netlist viewer and simulator, not yet a drag-and-drop schematic
+editor, HDL compiler, analog solver, or MCU simulator. Only buttons, lamps, and basic gates in feed-forward circuits are supported;
+feedback, sequential devices and subcircuits are not yet supported. Large or malformed circuits can be slow, so this first version
+limits input size and device count. Save stores the circuit definition, not the
+transient simulator state.
+
+DigitalJS 0.14.2 is BSD-2-Clause, jQuery 3.7.1 is MIT; see dependency notices
+and package lock for transitive licenses. Build dependencies are installed with
+`npm ci --prefix apps/system/digital-logic --ignore-scripts`. A hash-checked build patch omits DigitalJS’s jQuery UI dialog imports;
+advanced dialogs are unavailable. Each window
+owns and shuts down its own simulator and diagram when closed.
+
+For the isolated browser test, from the SIMPLIFIED directory:
+
+```sh
+../active-system/.venv/bin/python active-system/scripts/build-public-apps.py --output .build/digital-logic-test --apps digital-logic --node ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node
+python3 tests/prepare-digital-logic-harness.py
+python3 -m http.server 18160 --bind 127.0.0.1 --directory .build/digital-logic-test
+```
+
+With a disposable Chromium debugging on port 19255, run these from a second
+shell:
+
+```sh
+../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
+CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
+```
+
+The test exercises a real AND gate, rejected feedback, save and reopen with a
+mock desktop file service, and close/reopen.
+
+For the separate registered-account integration test, start an isolated
+desktop preview using the same app bundle:
+
+```sh
+../active-system/.venv/bin/python -B active-system/scripts/run-simplified-local.py --port 18161 --isolated --browser-relay --apps-bundle .build/digital-logic-test
+```
+
+In another shell with Chromium debugging on port 19255:
+
+```sh
+../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-desktop.test.mjs
+CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-desktop.test.mjs
+```
+
+It registers an isolated account, launches from the Electronics menu, saves,
+verifies server disk content after sync, closes the app, and reopens the file.
+`CODI_TEST_URL`, `CODI_BROWSER_URL`, and `CODI_TEST_ACCOUNT_DIR` override the
+default local addresses and isolated account-data path. Never point this
+test at production; it creates accounts and inspects local server files.
