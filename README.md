@@ -20,7 +20,7 @@ combinational circuit from the current JSON draft. This uses a separate
 DigitalJS simulation and does not change the diagram's switches; select **Run**
 to update the diagram itself. The table supports one-bit gates, 1–6 buttons,
 and 1–16 lamps. `X` means an undefined signal, such as an unconnected input.
-Changing the draft clears the old table. It is a logic model, not timing,
+Changing the draft clears the old table. Select **Save truth table CSV** to put the calculated result in My files; choose another folder or filename if needed. CSV column names that could be interpreted as spreadsheet formulas are prefixed with an apostrophe. The table is a snapshot, not the circuit project; calculate again after edits. It is a logic model, not timing,
 electrical, or hardware validation.
 
 DigitalJS 0.14.2 is BSD-2-Clause, jQuery 3.7.1 is MIT; see dependency notices
@@ -45,7 +45,7 @@ shell:
 CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
 ```
 
-The test compares generated and interactive results for all seven gate examples, the half-adder and multiplexer, undefined signals, cancellation, declining example
+The test covers CSV escaping, cancelled overwrite and changes during save. It compares generated and interactive results for all seven gate examples, the half-adder and multiplexer, undefined signals, cancellation, declining example
 replacement, rejected feedback, save and reopen with a mock desktop file
 service, and close/reopen.
 
@@ -69,4 +69,4 @@ verifies server disk content after sync, closes the app, and reopens the file.
 default local addresses and isolated account-data path. Never point this
 test at production; it creates accounts and inspects local server files.
 
-Local desktop and emulated-phone account tests and a live emulated-phone account test also save and reopen the half-adder and verify its truth table. Earlier local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
+Local desktop and emulated-phone account tests and a live emulated-phone account test also save and reopen the half-adder, save its truth table CSV, sync it and open it in Data Explorer. Earlier local and live account tests at desktop and emulated phone sizes cover upload, sync, direct opening from Files, malformed-file recovery, close warning and fresh-session recovery. A separate local simulator test checks the AND truth table and disposal. Physical touch and general circuit correctness beyond these tests are not established.
