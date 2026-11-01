@@ -7,7 +7,9 @@ example starts a new unsaved circuit; it does not overwrite the previous
 file. Open or save DigitalJS JSON through My files; edit that JSON and run it
 to inspect other small digital circuits. New saves use `.logic.json` so Files
 opens them in Digital Logic. To import from your computer, upload in Files
-first. Invalid input leaves the existing editor and simulation intact, and
+first. Expand **Circuit JSON (advanced)** to edit the circuit definition; the
+example, simulation, and truth table remain available without editing JSON.
+Invalid input leaves the existing editor and simulation intact, and
 unsaved edits prompt on close. Saving currently requires valid, supported JSON.
 If a circuit is missing or invalid when a window is restored, the default circuit
 stays available and the broken file is no longer treated as its saved source.
@@ -139,3 +141,11 @@ selection is discarded and the user can choose again. A recalculated truth
 table also invalidates its pending folder selection. Local registered-account
 desktop and emulated-phone tests cover stale selections, save, server sync,
 and reopening the circuit and CSV; physical touch remains unverified.
+
+The JSON editor starts collapsed under **Circuit JSON (advanced)**, leaving
+examples, switches, and truth tables immediately available. Expanding it
+retains the full editable definition; select **Run** after editing. Local
+registered-account desktop and emulated-phone tests checked the disclosure,
+editing, running and syncing the circuit, plus all 16 two-bit-adder diagram
+and truth-table combinations with CSV and project reopening. Physical touch
+and electrical timing remain unverified.
