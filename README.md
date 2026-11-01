@@ -37,6 +37,12 @@ and 1–16 lamps. `X` means an undefined signal, such as an unconnected input.
 Changing the draft clears the old table. Select **Save truth table CSV** to put the calculated result in My files; choose another folder or filename if needed. CSV column names that could be interpreted as spreadsheet formulas are prefixed with an apostrophe. The table is a snapshot, not the circuit project; calculate again after edits. It is a logic model, not timing,
 electrical, or hardware validation.
 
+If two inputs or outputs have the same label, their controls, output readout,
+truth-table headers, and exported CSV headers add the device ID to distinguish
+them. Circuit labels in the diagram and saved JSON stay as authored. For example,
+buttons labeled `A` with IDs `a` and `b` appear in the table as `A [a]` and
+`A [b]`. This makes it possible to tell which signal a column represents.
+
 DigitalJS 0.14.2 is BSD-2-Clause, jQuery 3.7.1 is MIT; see dependency notices
 and package lock for transitive licenses. Build dependencies are installed with
 `npm ci --prefix apps/system/digital-logic --ignore-scripts`. A hash-checked build patch omits DigitalJS’s jQuery UI dialog imports;

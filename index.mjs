@@ -48,6 +48,14 @@ function exampleCircuit(name){
 }
 const example=exampleCircuit('AND');
 const allowed=new Set(['Button','Lamp','And','Nand','Or','Nor','Xor','Xnor','Not','Repeater']);
+// A label is presentation, not identity. Advanced circuits can reuse one; make
+// every displayed input/output name unique so a truth table remains readable.
+function ioNames(data){
+ const entries=Object.entries(data.devices).filter(([,d])=>d.type==='Button'||d.type==='Lamp');
+ const base=entries.map(([id,d])=>typeof d.label==='string'&&d.label.trim()?d.label:id),counts=new Map();
+ for(const name of base)counts.set(name,(counts.get(name)||0)+1);
+ const used=new Set(),names=new Map();entries.forEach(([id],i)=>{const raw=base[i],stem=counts.get(raw)>1?raw+' ['+id+']':raw;let name=stem,n=2;while(used.has(name))name=stem+' ('+(n++)+')';used.add(name);names.set(id,name)});return names;
+}
 function validate(data){
  if(!data||Array.isArray(data)||typeof data.devices!=='object'||!data.devices||Array.isArray(data.devices)||!Array.isArray(data.connectors)||Object.keys(data.devices).length>128||data.connectors.length>512)throw Error('Expected a circuit with at most 128 devices and 512 connections.');
  if(data.subcircuits&&Object.keys(data.subcircuits).length)throw Error('Subcircuits are not supported in this first version.');
@@ -71,10 +79,11 @@ export function mount(host){
  const updateDraftWarning=()=>{draftWarning.hidden=!circuit||editor.value===runningSource;};
  editor.addEventListener('input',()=>{state.dirty=true;state.edits++;clearTruth();updateDraftWarning();});
  function stop(){for(const [cell,event,listener] of inputSubscriptions)cell.off(event,listener);inputSubscriptions=[];inputControls.replaceChildren();inputControls.hidden=true;outputValues.textContent='';outputValues.hidden=true;try{circuit?.shutdown()}finally{paper?.remove();diagram?.remove();circuit=null;paper=null;diagram=null;runningSource=null;updateDraftWarning();}}
- function showInputControls(active){
+ function showInputControls(active,data){
+  const names=ioNames(data);
   inputControls.replaceChildren();
   for(const cell of active.getInputCells()){
-   const bits=cell.get('bits'),label=String(cell.get('label')||cell.id);
+   const bits=cell.get('bits'),label=names.get(String(cell.id))||String(cell.id);
    if(bits===1){
     const button=textButton('',()=>cell.toggleInput());button.type='button';
     const update=()=>{const value=cell.get('outputSignals')?.out?.toBin()?.toUpperCase()||'X';button.textContent=label+': '+value;button.setAttribute('aria-label',label+' input: '+(value==='1'?'on':value==='0'?'off':'undefined'));button.setAttribute('aria-pressed',String(value==='1'));};
@@ -86,12 +95,12 @@ export function mount(host){
    }
   }
   inputControls.hidden=!inputControls.childElementCount;
-  const outputs=active.getOutputCells();const updateOutputs=()=>{outputValues.textContent=outputs.map(cell=>String(cell.get('label')||cell.id)+': '+(cell.getOutput()?.toBin()?.toUpperCase()||'X')).join(' · ');};
+  const outputs=active.getOutputCells();const updateOutputs=()=>{outputValues.textContent=outputs.map(cell=>(names.get(String(cell.id))||String(cell.id))+': '+(cell.getOutput()?.toBin()?.toUpperCase()||'X')).join(' · ');};
   for(const cell of outputs){cell.on('change:inputSignals',updateOutputs);inputSubscriptions.push([cell,'change:inputSignals',updateOutputs]);}outputValues.hidden=!outputs.length;if(outputs.length)updateOutputs();
  }
 
  function parse(source){if(source.length>250000)throw Error('Circuit JSON is too large.');const data=JSON.parse(source);validate(data);return data;}
- function run(){let next=null,nextPaper=null,candidate=null;try{const data=parse(editor.value);candidate=make('div','logic-diagram');stage.append(candidate);next=new Circuit({...data,subcircuits:{}},{layoutEngine:'dagre'});if(next.hasWarnings())throw Error('Connection widths do not match. Check the bits on connected devices');nextPaper=next.displayOn($(candidate));nextPaper.fixed(true);next.start();stop();circuit=next;paper=nextPaper;diagram=candidate;runningSource=editor.value;showInputControls(circuit);updateDraftWarning();next=null;nextPaper=null;candidate=null;tell('Simulation running locally. Use the input controls or the buttons in the diagram.');return true;}catch(e){try{next?.shutdown();nextPaper?.remove();candidate?.remove()}catch{}tell('Could not run circuit: '+e.message+'. The previous simulation is unchanged.');return false;}}
+ function run(){let next=null,nextPaper=null,candidate=null;try{const data=parse(editor.value);candidate=make('div','logic-diagram');stage.append(candidate);next=new Circuit({...data,subcircuits:{}},{layoutEngine:'dagre'});if(next.hasWarnings())throw Error('Connection widths do not match. Check the bits on connected devices');nextPaper=next.displayOn($(candidate));nextPaper.fixed(true);next.start();stop();circuit=next;paper=nextPaper;diagram=candidate;runningSource=editor.value;showInputControls(circuit,data);updateDraftWarning();next=null;nextPaper=null;candidate=null;tell('Simulation running locally. Use the input controls or the buttons in the diagram.');return true;}catch(e){try{next?.shutdown();nextPaper?.remove();candidate?.remove()}catch{}tell('Could not run circuit: '+e.message+'. The previous simulation is unchanged.');return false;}}
  let lastTruthSuggestion='/Truth-table.csv';
  function suggestTruthPath(project){if(truthPath.value!==lastTruthSuggestion)return;const slash=project.lastIndexOf('/');lastTruthSuggestion=project.slice(0,slash)+'/Truth-table.csv';truthPath.value=lastTruthSuggestion;}
  function clearTruth(){truthSerial++;truthCSV=null;truthSave.disabled=true;truthOutput.replaceChildren();truthDetails.open=false;truthButton.disabled=false;}
@@ -101,8 +110,8 @@ export function mount(host){
    const data=parse(editor.value),entries=Object.entries(data.devices),inputs=entries.filter(([,d])=>d.type==='Button'),outputs=entries.filter(([,d])=>d.type==='Lamp');
    if(!inputs.length||inputs.length>6||!outputs.length||outputs.length>16||entries.some(([,d])=>d.bits!==undefined&&d.bits!==1))throw Error('Use 1–6 one-bit buttons, 1–16 one-bit lamps, and one-bit gates.');
    simulator=new HeadlessCircuit({...data,subcircuits:{}});if(simulator.hasWarnings())throw Error('Check circuit connections before building a truth table.');
-   const table=document.createElement('table'),head=document.createElement('thead'),row=document.createElement('tr');
-   for(const [id,d] of [...inputs,...outputs]){const th=document.createElement('th');th.scope='col';th.textContent=typeof d.label==='string'&&d.label.trim()?d.label:id;row.append(th)}head.append(row);table.append(head);const tbody=document.createElement('tbody');
+   const table=document.createElement('table'),head=document.createElement('thead'),row=document.createElement('tr'),names=ioNames(data);
+   for(const [id] of [...inputs,...outputs]){const th=document.createElement('th');th.scope='col';th.textContent=names.get(id);row.append(th)}head.append(row);table.append(head);const tbody=document.createElement('tbody');
    for(let value=0;value<2**inputs.length;value++){
     if(token!==truthSerial||!valid())return;const tr=document.createElement('tr');
     for(let i=0;i<inputs.length;i++){const bit=(value>>(inputs.length-1-i))&1;simulator.setInput(inputs[i][0],bit?Vector3vl.one:Vector3vl.zero);const td=document.createElement('td');td.textContent=String(bit);tr.append(td)}
