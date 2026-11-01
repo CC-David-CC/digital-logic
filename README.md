@@ -1,7 +1,7 @@
 # Digital Logic
 
 A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
-XNOR, NOT, Half-adder, Full adder, 2-to-1 multiplexer, 2-bit ripple-carry adder, or 2-bit comparator and select **Load example** to start an interactive circuit. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
+XNOR, NOT, Half-adder, Full adder, 2-to-1 multiplexer, enabled 2-to-4 decoder, 2-bit ripple-carry adder, or 2-bit comparator and select **Load example** to start an interactive circuit. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
 example starts a new unsaved circuit; it does not overwrite the previous
 file. Open or save DigitalJS JSON through My files; edit that JSON and run it
@@ -177,3 +177,12 @@ the two-bit comparator’s complete interactive and truth-table regression also
 passed locally. Physical touch and assistive technology remain unverified.
 
 Local registered-account desktop and emulated-phone tests ran a 4-bit input through a buffer and checked binary output, invalid input preservation, server sync and fresh-session reopen. The ordinary one-bit keyboard and diagram regression also passed on desktop. Physical touch, other multi-bit circuits and physical hardware remain unverified.
+
+The **2-to-4 decoder** demonstrates address selection with an active-high
+enable. When Enable is off, Y0–Y3 are all off. When it is on, the two-bit
+address A1 A0 selects one output: 00 → Y0, 01 → Y1, 10 → Y2, 11 → Y3.
+Use the switches and truth table to inspect all eight combinations; save the
+editable circuit and CSV to My files. Local registered-account desktop and
+emulated-phone tests checked every truth-table row, interactive enabled
+selection, server sync and fresh-session circuit reopen. It models ideal
+combinational logic, not electrical levels, propagation timing, or hardware.
