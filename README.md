@@ -85,3 +85,8 @@ The **2-bit ripple-carry adder** connects a low-bit adder to a high-bit adder. E
 The **2-bit comparator** compares unsigned A1 A0 and B1 B0. Toggle the four inputs and read the A > B, A = B and A < B lamps. Calculate and save its truth table or save the editable circuit project in My files. Local desktop, emulated-phone and 4K and live emulated-phone account tests checked all 16 combinations in the diagram and table, CSV sync and fresh-session reopening. It is idealized logic without propagation-delay or physical-hardware validation.
 
 Separate notices report when synchronization detects a changed, missing or conflicting circuit or saved truth-table CSV; ordinary simulation status does not dismiss them. The current editor and calculated table stay open. Save a circuit copy or resolve conflicting files in Files. Loading a new unsaved example clears the prior circuit association for desktop restoration. Local desktop, emulated-phone and 4K and live emulated-phone two-session tests cover both notices, a real CSV conflict and fresh-session circuit reopen; immediate conflict results were injected separately. Physical touch remains unverified.
+
+Connections between devices with different bit widths are rejected with an
+explanation before the simulator is replaced. The existing running diagram
+remains usable while the JSON draft is corrected. Equal-width multi-bit devices
+can still be simulated; truth tables remain limited to one-bit devices.
