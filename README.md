@@ -14,6 +14,9 @@ unsaved edits prompt on close. Saving currently requires valid, supported JSON.
 If a circuit is missing or invalid when a window is restored, the default circuit
 stays available and the broken file is no longer treated as its saved source.
 A conflict or temporary storage error keeps the saved reference for recovery.
+Use **Retry saved circuit** after storage is available again. If the default
+save path matches the unresolved source, the app suggests a separate recovery
+filename. Retrying asks before replacing an edited draft.
 The original file is not changed; save a new circuit to a different path.
 This is a netlist viewer and simulator, not yet a drag-and-drop schematic
 editor, HDL compiler, analog solver, or MCU simulator. Only buttons, lamps, and basic gates in feed-forward circuits are supported;
