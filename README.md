@@ -105,3 +105,7 @@ Each input accepts one connection. Multiple outputs connected to the same
 input are rejected before simulation or truth-table calculation; output
 fan-out to multiple inputs remains supported. This is a logic model, not an
 electrical bus or contention simulator.
+
+Connections must run from a device's existing output port to another device's
+existing input port. Missing, reversed, or out-of-range port names are rejected
+before replacing the diagram or calculating a truth table.
