@@ -85,6 +85,11 @@ selected example changes while a discard confirmation is open, the operation
 stops and leaves the newer work intact. Replacement checks also protect files
 that changed while confirmation was pending.
 
+The local candidate asks before closing while saving a circuit or truth-table
+CSV, even when the circuit was clean when the save began. A cancelled or failed
+save restores the earlier unsaved state unless the circuit changed meanwhile.
+A file write already sent to storage may still complete after closing.
+
 The **2-bit ripple-carry adder** connects a low-bit adder to a high-bit adder. Enter each two-bit number with A1/A0 and B1/B0; read the result as Carry out, Sum1, Sum0. Calculate its truth table to check all 16 combinations, or save the circuit and CSV to My files. Local desktop, emulated-phone and 4K and live emulated-phone account tests checked all truth-table rows and interactive input combinations, sync and reopening. This idealized logic model does not validate timing or a physical circuit.
 
 The **2-bit comparator** compares unsigned A1 A0 and B1 B0. Toggle the four inputs and read the A > B, A = B and A < B lamps. Calculate and save its truth table or save the editable circuit project in My files. Local desktop, emulated-phone and 4K and live emulated-phone account tests checked all 16 combinations in the diagram and table, CSV sync and fresh-session reopening. It is idealized logic without propagation-delay or physical-hardware validation.
