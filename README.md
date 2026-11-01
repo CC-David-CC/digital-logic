@@ -161,8 +161,10 @@ Physical touch remains unverified.
 The circuit’s one-bit inputs also appear as labeled on/off controls above the
 simulation. They can be operated by keyboard or touch and stay in sync when a
 switch in the diagram is clicked. One-bit output values appear as text as well
-as lamps; `X` means undefined. Multi-bit input controls still require the diagram.
+as lamps; `X` means undefined. Multi-bit inputs also have labeled binary-entry controls: enter up to the shown bit width using 0 and 1, then select Set; shorter values are padded with leading zeroes. Multi-bit outputs are shown as binary text. The input controls follow diagram changes when they are not being edited.
 Local registered-account desktop and emulated-phone tests exercised keyboard
 input, diagram input, the real AND output, server sync and fresh-session reopen;
 the two-bit comparator’s complete interactive and truth-table regression also
 passed locally. Physical touch and assistive technology remain unverified.
+
+Local registered-account desktop and emulated-phone tests ran a 4-bit input through a buffer and checked binary output, invalid input preservation, server sync and fresh-session reopen. The ordinary one-bit keyboard and diagram regression also passed on desktop. Physical touch, other multi-bit circuits and physical hardware remain unverified.
