@@ -114,3 +114,7 @@ electrical bus or contention simulator.
 Connections must run from a device's existing output port to another device's
 existing input port. Missing, reversed, or out-of-range port names are rejected
 before replacing the diagram or calculating a truth table.
+
+New circuit saves use `.logic.json` so Files opens them in Digital Logic. An
+existing opened `.json` circuit may still be saved in place; save a copy with
+`.logic.json` if you want Files to recognize it automatically.
