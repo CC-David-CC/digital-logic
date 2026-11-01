@@ -149,3 +149,11 @@ registered-account desktop and emulated-phone tests checked the disclosure,
 editing, running and syncing the circuit, plus all 16 two-bit-adder diagram
 and truth-table combinations with CSV and project reopening. Physical touch
 and electrical timing remain unverified.
+
+Truth-table CSV defaults to the same My files folder as the last successfully
+saved or opened circuit; before a circuit is saved it defaults to the account
+root. A destination the user has changed stays in place when a different
+circuit is saved or opened in the same window. Local registered-account desktop
+and emulated-phone tests calculate the AND table, save and sync both files,
+retain an explicit CSV path, and reopen the circuit from a fresh session.
+Physical touch remains unverified.
