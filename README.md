@@ -100,3 +100,8 @@ Connections between devices with different bit widths are rejected with an
 explanation before the simulator is replaced. The existing running diagram
 remains usable while the JSON draft is corrected. Equal-width multi-bit devices
 can still be simulated; truth tables remain limited to one-bit devices.
+
+Each input accepts one connection. Multiple outputs connected to the same
+input are rejected before simulation or truth-table calculation; output
+fan-out to multiple inputs remains supported. This is a logic model, not an
+electrical bus or contention simulator.
