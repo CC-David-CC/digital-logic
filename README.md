@@ -9,6 +9,9 @@ to inspect other small digital circuits. New saves use `.logic.json` so Files
 opens them in Digital Logic. To import from your computer, upload in Files
 first. Invalid input leaves the existing editor and simulation intact, and
 unsaved edits prompt on close. Saving currently requires valid, supported JSON.
+If a circuit cannot be opened when a window is restored, the default circuit
+stays available and the invalid file is no longer treated as its saved source.
+The original file is not changed; save a new circuit to a different path.
 This is a netlist viewer and simulator, not yet a drag-and-drop schematic
 editor, HDL compiler, analog solver, or MCU simulator. Only buttons, lamps, and basic gates in feed-forward circuits are supported;
 feedback, sequential devices and subcircuits are not yet supported. Large or malformed circuits can be slow, so this first version
