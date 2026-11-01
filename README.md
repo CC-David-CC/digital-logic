@@ -32,7 +32,12 @@ owns and shuts down its own simulator and diagram when closed.
 For the isolated browser test, from the SIMPLIFIED directory:
 
 ```sh
-../active-system/.venv/bin/python active-system/scripts/build-public-apps.py --output .build/digital-logic-test --apps digital-logic --node ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node
+python3 -m venv .venv
+.venv/bin/pip install -r active-system/requirements.lock
+npm ci --prefix active-system/tools/app-builder --ignore-scripts
+npm ci --prefix tests --ignore-scripts
+npm ci --prefix apps/system/digital-logic --ignore-scripts
+python3 active-system/scripts/build-public-apps.py --output .build/digital-logic-test --apps digital-logic
 python3 tests/prepare-digital-logic-harness.py
 python3 -m http.server 18160 --bind 127.0.0.1 --directory .build/digital-logic-test
 ```
@@ -41,8 +46,8 @@ With a disposable Chromium debugging on port 19255, run these from a second
 shell:
 
 ```sh
-../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
-CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-browser.test.mjs
+node tests/digital-logic-browser.test.mjs
+CODI_PHONE=1 node tests/digital-logic-browser.test.mjs
 ```
 
 The test covers CSV escaping, cancelled overwrite and changes during save. It compares generated and interactive results for all seven gate examples, the half-adder and multiplexer, undefined signals, cancellation, declining example
@@ -53,14 +58,14 @@ For the separate registered-account integration test, start an isolated
 desktop preview using the same app bundle:
 
 ```sh
-../active-system/.venv/bin/python -B active-system/scripts/run-simplified-local.py --port 18161 --isolated --browser-relay --apps-bundle .build/digital-logic-test
+.venv/bin/python -B active-system/scripts/run-simplified-local.py --port 18161 --isolated --apps-bundle .build/digital-logic-test
 ```
 
 In another shell with Chromium debugging on port 19255:
 
 ```sh
-../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-desktop.test.mjs
-CODI_PHONE=1 ../active-system/.build/tools/node-v24.22.1-linux-x64/bin/node tests/digital-logic-desktop.test.mjs
+node tests/digital-logic-desktop.test.mjs
+CODI_PHONE=1 node tests/digital-logic-desktop.test.mjs
 ```
 
 It registers an isolated account, launches from the Electronics menu, saves,
