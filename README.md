@@ -15,6 +15,11 @@ feedback, sequential devices and subcircuits are not yet supported. Large or mal
 limits input size and device count. Save stores the circuit definition, not the
 transient simulator state.
 
+When the JSON draft differs from the running diagram, a persistent warning
+beside the diagram says to select Run. The warning remains while calculating a
+truth table or if Run fails; a successful Run updates the diagram and clears
+it. Stopping the simulation removes the old diagram.
+
 Open **Truth table** and select **Calculate truth table** to enumerate a
 combinational circuit from the current JSON draft. This uses a separate
 DigitalJS simulation and does not change the diagram's switches; select **Run**
