@@ -157,3 +157,12 @@ circuit is saved or opened in the same window. Local registered-account desktop
 and emulated-phone tests calculate the AND table, save and sync both files,
 retain an explicit CSV path, and reopen the circuit from a fresh session.
 Physical touch remains unverified.
+
+The circuit’s one-bit inputs also appear as labeled on/off controls above the
+simulation. They can be operated by keyboard or touch and stay in sync when a
+switch in the diagram is clicked. One-bit output values appear as text as well
+as lamps; `X` means undefined. Multi-bit input controls still require the diagram.
+Local registered-account desktop and emulated-phone tests exercised keyboard
+input, diagram input, the real AND output, server sync and fresh-session reopen;
+the two-bit comparator’s complete interactive and truth-table regression also
+passed locally. Physical touch and assistive technology remain unverified.

@@ -5,3 +5,5 @@
 .logic-file-warning,.logic-truth-warning,.logic-draft-warning{margin:0;padding:8px;border:1px solid #b27a15;background:#fff4cf;color:#593900;line-height:1.4}.logic-file-warning[hidden],.logic-truth-warning[hidden],.logic-draft-warning[hidden]{display:none}
 
 .logic-advanced>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.logic-advanced>summary::before{content:"▸";margin-right:.45rem}.logic-advanced[open]>summary::before{content:"▾"}
+.logic-input-controls{display:flex;flex-wrap:wrap;gap:.4rem}.logic-input-controls button{min-height:44px;padding:.35rem .7rem}.logic-input-controls[hidden]{display:none}
+.logic-output-values{margin:.1rem 0;font-variant-numeric:tabular-nums}.logic-output-values[hidden]{display:none}
