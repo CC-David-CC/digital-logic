@@ -128,3 +128,7 @@ saving, syncing and reopening a recovered circuit. A separate injected-failure
 test verifies that conflict and temporary storage errors retain their desktop
 references. Phone tests use viewport/touch emulation; electrical behavior and
 physical-device interaction remain outside this simulator.
+
+Custom device `propagation` delays must be whole numbers from 0 to 1024
+simulation ticks. Invalid delays are rejected while retaining the current
+simulation; the table represents logical outputs, not real circuit timing.
