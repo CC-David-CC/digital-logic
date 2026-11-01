@@ -132,3 +132,10 @@ physical-device interaction remain outside this simulator.
 Custom device `propagation` delays must be whole numbers from 0 to 1024
 simulation ticks. Invalid delays are rejected while retaining the current
 simulation; the table represents logical outputs, not real circuit timing.
+
+Circuit and truth-table folder selection is serialized with file operations.
+If the filename or circuit changes while a folder chooser is open, the old
+selection is discarded and the user can choose again. A recalculated truth
+table also invalidates its pending folder selection. Local registered-account
+desktop and emulated-phone tests cover stale selections, save, server sync,
+and reopening the circuit and CSV; physical touch remains unverified.
