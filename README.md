@@ -186,3 +186,14 @@ editable circuit and CSV to My files. Local registered-account desktop and
 emulated-phone tests checked every truth-table row, interactive enabled
 selection, server sync and fresh-session circuit reopen. It models ideal
 combinational logic, not electrical levels, propagation timing, or hardware.
+
+## Browser commands
+
+An open Digital Logic window exposes the `truth-table` command through the
+browser desktop command registry. It calculates the current JSON draft using
+Digital Logic's simulator and returns column names and rows. It rejects invalid
+circuits and changes made during calculation; if a file operation is in progress,
+wait for it to finish and try again. The result indicates whether the displayed
+diagram matches the draft. This is a digital simulation, not verification on
+physical hardware. The command is available only in the signed-in desktop page;
+it is not a remote agent connection.
