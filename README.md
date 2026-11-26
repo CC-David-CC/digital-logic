@@ -4,9 +4,10 @@ A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
 XNOR, NOT, Half-adder, Full adder, 2-to-1 multiplexer, 4-to-1 multiplexer, enabled 2-to-4 decoder, 2-bit ripple-carry adder, or 2-bit comparator and select **Load example** to start an interactive circuit. The 4-to-1 multiplexer uses S1 S0 to select D0–D3. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
 example starts a new unsaved circuit; it does not overwrite the previous
-file. Open or save DigitalJS JSON through My files; edit that JSON and run it
-to inspect other small digital circuits. New saves use `.logic.json` so Files
-opens them in Digital Logic. To import from your computer, upload in Files
+file. Open or save DigitalJS JSON through My files. Edit that JSON and run it
+to inspect other small digital circuits. **Save As** suggests a circuit name.
+Typing a bare name adds `.logic.json` so Files opens the project in Digital
+Logic. To import from your computer, upload in Files
 first. Expand **Circuit JSON (advanced)** to edit the circuit definition; the
 example, simulation, and truth table remain available without editing JSON.
 Invalid input leaves the existing editor and simulation intact, and
@@ -47,7 +48,8 @@ DigitalJS 0.14.2 is BSD-2-Clause, jQuery 3.7.1 is MIT; see dependency notices
 and package lock for transitive licenses. Build dependencies are installed with
 `npm ci --prefix apps/system/digital-logic --ignore-scripts`. A hash-checked build patch omits DigitalJS’s jQuery UI dialog imports;
 advanced dialogs are unavailable. Each window
-owns and shuts down its own simulator and diagram when closed.
+owns and shuts down its own simulator and diagram when closed. The
+[WebOS device checks](docs/webos-qa/PHONE.md) cover the current release.
 
 For the isolated browser test, from the SIMPLIFIED directory:
 
