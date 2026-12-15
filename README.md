@@ -1,5 +1,28 @@
 # Digital Logic
 
+## Try a circuit in WebOS
+
+Open **Electronics → Digital Logic Simulator (DigitalJS)**. Turn on A and B.
+The AND output lights up. Load XOR and try again. With XOR, exactly one input
+must be on for the lamp to light. Expand **Truth table** to compare all four
+combinations and save them as CSV.
+
+**Guests** can save a circuit and CSV temporarily. Download both from Files
+before closing or reloading the tab. **Signed-in users** can open the saved
+`.logic.json` document from Files or from the simulator.
+
+### Browser compatibility
+
+Chromium passed the AND and XOR workflows on an NVIDIA RTX PRO 6000 and with
+SwiftShader software rendering. Guest tests covered desktop and 390 px phone
+emulation. The output lamp and its label fit on both. Signed-in desktop tests
+used an isolated account and compared the `truth-table` command with the
+controls, saved CSV and reopened circuit. The window title check also used
+the companion Desktop change. Physical touch and hosted verification of this
+revision are still pending.
+
+## Working with circuits
+
 A browser-local DigitalJS circuit simulator. Choose AND, OR, XOR, NAND, NOR,
 XNOR, NOT, Half-adder, Full adder, 2-to-1 multiplexer, 4-to-1 multiplexer, enabled 2-to-4 decoder, 2-bit ripple-carry adder, or 2-bit comparator and select **Load example** to start an interactive circuit. The 4-to-1 multiplexer uses S1 S0 to select D0–D3. The half-adder adds two bits; the full adder adds A, B, and Carry in, showing the sum bit and Carry out; the multiplexer uses Select to choose A (0) or B (1).
 Toggle the inputs in the diagram and observe the output lamp. Loading an
