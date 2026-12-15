@@ -13,13 +13,25 @@ before closing or reloading the tab. **Signed-in users** can open the saved
 
 ### Browser compatibility
 
-Chromium passed the AND and XOR workflows on an NVIDIA RTX PRO 6000 and with
-SwiftShader software rendering. Guest tests covered desktop and 390 px phone
-emulation. The output lamp and its label fit on both. Signed-in desktop tests
-used an isolated account and compared the `truth-table` command with the
-controls, saved CSV and reopened circuit. The window title check also used
-the companion Desktop change. Physical touch and hosted verification of this
-revision are still pending.
+| Chromium renderer and layout | Hosted guest checks |
+| --- | --- |
+| NVIDIA RTX PRO 6000, 1366 px desktop | AND and XOR, truth-table CSV, circuit reopen, and resize, tile, maximize and restore. First circuit task took 2.28 s. |
+| SwiftShader software, 390 px emulated phone | AND and XOR, truth-table CSV, circuit reopen and full-width layout. The output lamp and label fit. First circuit task took 2.55 s. |
+
+Verified on [ksu.codes](https://ksu.codes) with viewer `30ba80bff412e2534ba27bbacbb2f3a7ff87028889efce2f2e8c832b20286640` and application bundle `37544e19f896ae0157ef00ffc31f67f69e084bc7164b711524085ca13d9fb773`.
+
+Both guest cases verified the downloaded circuit bytes, recovered from invalid
+or missing circuits and confirmed that temporary files stayed in the original
+session. The guidance keeps the running gate visible while a different example
+is selected. Choose **Load example** to change the diagram. Reopening the saved
+XOR circuit restored its instructions, and a custom circuit showed its own
+status without selecting a built-in example.
+
+Signed-in desktop cases on both renderers compared the truth-table command with
+the controls and CSV, then reopened the exact circuit with its XOR guidance
+through the picker and Files after a fresh sign-in.
+
+Physical touch remains untested for this release.
 
 ## Working with circuits
 
