@@ -68,7 +68,32 @@ function exampleCircuit(name){
  }
  return {devices,connectors,subcircuits:{}};
 }
+const exampleNames=[...Object.keys(gates),...Object.keys(circuits)];
+const exampleLabel=name=>circuits[name]?.[0]||name;
+const exampleDescription=name=>(circuits[name]||gates[name])[1];
 const example=exampleCircuit('AND');
+
+function matchesDefinition(actual,expected){
+ if(expected===null||typeof expected!=='object')return actual===expected;
+ if(!actual||typeof actual!=='object'||Array.isArray(actual)!==Array.isArray(expected))return false;
+ const entries=Object.entries(expected);
+ return Object.keys(actual).length===entries.length&&entries.every(([key,value])=>
+  Object.hasOwn(actual,key)&&matchesDefinition(actual[key],value));
+}
+
+function recognizeExample(data){
+ // Use the validated circuit contents. Filenames and JSON property or wire
+ // order do not identify an example, and modified devices remain custom.
+ if(Object.keys(data).some(key=>!['devices','connectors','subcircuits'].includes(key))
+    ||!matchesDefinition(data.subcircuits??{},{}))return null;
+ const destination=({to})=>JSON.stringify([to.id,to.port]);
+ const wires=new Map(data.connectors.map(wire=>[destination(wire),wire]));
+ return exampleNames.find(name=>{
+  const expected=exampleCircuit(name);
+  return matchesDefinition(data.devices,expected.devices)&&data.connectors.length===expected.connectors.length
+   &&expected.connectors.every(wire=>matchesDefinition(wires.get(destination(wire)),wire));
+ })??null;
+}
 const allowed=new Set(['Button','Lamp','And','Nand','Or','Nor','Xor','Xnor','Not','Repeater']);
 // A label is presentation, not identity. Advanced circuits can reuse one; make
 // every displayed input/output name unique so a truth table remains readable.
@@ -116,7 +141,7 @@ export function mount(host){
  const {w}=host,{make,textButton,appInput}=host.ui,{workspaceMirrorContext,workspaceOwner}=host.storage,owner=workspaceOwner(),state=w.logic??={dirty:false,edits:0,path:null,version:null};w.ownerSub=owner;
  const body=make('div','window-content digital-logic'),bar=make('div','logic-toolbar'),status=make('p','logic-status'),stage=make('div','logic-stage'),fileWarning=make('p','logic-file-warning'),truthWarning=make('p','logic-truth-warning'),draftWarning=make('p','logic-draft-warning','The diagram shows the previous circuit. Select Run to update it.');stage.setAttribute('aria-label','Circuit simulation');status.setAttribute('role','status');for(const notice of [fileWarning,truthWarning,draftWarning]){notice.hidden=true;notice.setAttribute('role','status');}
  const advanced=document.createElement('details'),advancedTitle=make('summary','','Circuit JSON (advanced)'),editor=document.createElement('textarea');editor.setAttribute('aria-label','Circuit JSON');editor.value=JSON.stringify(example,null,2);advanced.className='logic-advanced';advanced.append(advancedTitle,make('p','logic-note','Edit the circuit definition, then select Run to update the diagram. Invalid changes do not replace the running circuit.'),editor);
- const path=appInput('Circuit save path','/Circuit.logic.json'),inputControls=make('div','logic-input-controls'),outputValues=make('p','logic-output-values');inputControls.setAttribute('role','group');inputControls.setAttribute('aria-label','Circuit inputs');outputValues.setAttribute('role','status');let circuit=null,paper=null,diagram=null,runningSource=null,disposed=false,busy=false,unwatch=()=>{},watchSerial=0,checkSerial=0,unwatchTruth=()=>{},truthWatchSerial=0,truthCheckSerial=0,truthSerial=0,truthCSV=null,inputSubscriptions=[];
+ const path=appInput('Circuit save path','/Circuit.logic.json'),inputControls=make('div','logic-input-controls'),outputValues=make('p','logic-output-values');inputControls.setAttribute('role','group');inputControls.setAttribute('aria-label','Circuit inputs');outputValues.setAttribute('role','status');let circuit=null,paper=null,diagram=null,runningSource=null,runningExample=null,disposed=false,busy=false,unwatch=()=>{},watchSerial=0,checkSerial=0,unwatchTruth=()=>{},truthWatchSerial=0,truthCheckSerial=0,truthSerial=0,truthCSV=null,inputSubscriptions=[];
  const valid=()=>!disposed&&!host.signal.aborted&&owner===workspaceOwner(),tell=s=>{if(valid())status.textContent=s};
  if(['mirror','temporary'].includes(w.launchContext?.storage)&&w.launchContext.owner===owner&&w.launchContext.path)operations.setDocument('mirror:'+w.launchContext.path);else if(state.path&&state.version)operations.setDocument('mirror:'+state.path);
  let recoveryPath=null;const retry=textButton('Retry saved circuit',()=>{if(recoveryPath)void open(recoveryPath,{initialLoad:true});});retry.hidden=true;function clearRecovery(){recoveryPath=null;retry.hidden=true;}
@@ -125,7 +150,7 @@ export function mount(host){
  function pendingSave(){const wasDirty=state.dirty,revision=state.edits;let committed=false;state.dirty=true;return {committed(){committed=true;},finish(){if(!committed&&state.edits===revision)state.dirty=wasDirty;}};}
  const updateDraftWarning=()=>{draftWarning.hidden=!circuit||editor.value===runningSource;};
  editor.addEventListener('input',()=>{state.dirty=true;state.edits++;clearTruth();updateDraftWarning();});
- function stop(){releaseDiagram?.();releaseDiagram=undefined;for(const [cell,event,listener] of inputSubscriptions)cell.off(event,listener);inputSubscriptions=[];inputControls.replaceChildren();inputControls.hidden=true;outputValues.textContent='';outputValues.hidden=true;try{circuit?.shutdown()}finally{paper?.remove();diagram?.remove();circuit=null;paper=null;diagram=null;runningSource=null;updateDraftWarning();}}
+ function stop(){releaseDiagram?.();releaseDiagram=undefined;for(const [cell,event,listener] of inputSubscriptions)cell.off(event,listener);inputSubscriptions=[];inputControls.replaceChildren();inputControls.hidden=true;outputValues.textContent='';outputValues.hidden=true;try{circuit?.shutdown()}finally{paper?.remove();diagram?.remove();circuit=null;paper=null;diagram=null;runningSource=null;runningExample=null;updateDraftWarning();}}
  function showInputControls(active,data){
   const names=ioNames(data);
   inputControls.replaceChildren();
@@ -147,7 +172,7 @@ export function mount(host){
  }
 
  function parse(source){if(source.length>250000)throw Error('Circuit JSON is too large.');const data=JSON.parse(source);validate(data);return data;}
- function run(){let next=null,nextPaper=null,candidate=null;try{const data=parse(editor.value);candidate=make('div','logic-diagram');stage.append(candidate);next=new Circuit({...data,subcircuits:{}},{layoutEngine:'dagre'});if(next.hasWarnings())throw Error('Connection widths do not match. Check the bits on connected devices');nextPaper=next.displayOn($(candidate));nextPaper.fixed(true);next.start();stop();circuit=next;paper=nextPaper;diagram=candidate;releaseDiagram=followDiagramWidth(stage,paper);runningSource=editor.value;showInputControls(circuit,data);updateDraftWarning();next=null;nextPaper=null;candidate=null;tell('Simulation running locally. Use the input controls or the buttons in the diagram.');return true;}catch(e){try{next?.shutdown();nextPaper?.remove();candidate?.remove()}catch{}tell('Could not run circuit: '+e.message+'. The previous simulation is unchanged.');return false;}}
+ function run(){let next=null,nextPaper=null,candidate=null;try{const data=parse(editor.value),matched=recognizeExample(data);candidate=make('div','logic-diagram');stage.append(candidate);next=new Circuit({...data,subcircuits:{}},{layoutEngine:'dagre'});if(next.hasWarnings())throw Error('Connection widths do not match. Check the bits on connected devices');nextPaper=next.displayOn($(candidate));nextPaper.fixed(true);next.start();stop();circuit=next;paper=nextPaper;diagram=candidate;releaseDiagram=followDiagramWidth(stage,paper);runningSource=editor.value;runningExample=matched;examples.value=runningExample??'';showInputControls(circuit,data);updateDraftWarning();describe();next=null;nextPaper=null;candidate=null;tell('Simulation running locally. Use the input controls or the buttons in the diagram.');return true;}catch(e){try{next?.shutdown();nextPaper?.remove();candidate?.remove()}catch{}tell('Could not run circuit: '+e.message+'. The previous simulation is unchanged.');return false;}}
  let lastTruthSuggestion='/Truth-table.csv';
  function suggestTruthPath(project){if(truthPath.value!==lastTruthSuggestion)return;const slash=project.lastIndexOf('/');lastTruthSuggestion=project.slice(0,slash)+'/Truth-table.csv';truthPath.value=lastTruthSuggestion;}
  function clearTruth(){truthSerial++;truthCSV=null;operations.refresh();truthOutput.replaceChildren();truthDetails.open=false;truthButton.disabled=false;}
@@ -194,13 +219,76 @@ export function mount(host){
   if(chosen!==null&&valid())await save(chosen);
  }
  async function folder(){return chooseSaveFolder(path);}
- const examples=document.createElement('select');examples.setAttribute('aria-label','Gate example');for(const name of [...Object.keys(gates),...Object.keys(circuits)]){const option=document.createElement('option');option.value=name;option.textContent=circuits[name]?.[0]||name;examples.append(option);}const explanation=make('p','logic-example-description');const describe=()=>{explanation.textContent=(circuits[examples.value]||gates[examples.value])[1]+' Load the example, then toggle the inputs in the diagram.'};examples.addEventListener('change',describe);describe();
- async function loadExample(){if(busy||!valid())return;const op=operations.begin('load');if(!op)return;busy=true;const edit=state.edits,choice=examples.value;try{if(state.dirty&&!await host.ui.confirm('Discard unsaved circuit changes?',{title:'Unsaved changes',confirmLabel:'Discard changes',cancelLabel:'Keep editing',danger:true,signal:host.signal}))return;if(!valid())return;if(state.edits!==edit||examples.value!==choice){tell('The editor or selected example changed while confirming. Try again.');return;}const previous=editor.value;editor.value=JSON.stringify(exampleCircuit(examples.value),null,2);if(!run()){editor.value=previous;return;}if(!op.current()||!op.setDocument(null))return;clearTruth();clearProjectWatch();clearRecovery();state.path=null;state.version=null;w.launchContext=null;state.edits++;state.dirty=true;path.value='/'+(examples.value==='HALF_ADDER'?'Half-adder':examples.value==='FULL_ADDER'?'Full-adder':examples.value==='MULTIPLEXER'?'Multiplexer':examples.value==='RIPPLE_ADDER'?'Ripple-adder':examples.value==='COMPARATOR'?'Comparator':examples.value==='DECODER'?'Decoder':examples.value==='MUX4'?'4-to-1-multiplexer':examples.value)+'.logic.json';suggestTruthPath(path.value);w.title=(circuits[examples.value]?.[0]||examples.value)+' example — Digital Logic';}catch(e){tell('Could not load example: '+e.message)}finally{busy=false;op.finish();}}
+ const examples=document.createElement('select');
+ examples.setAttribute('aria-label','Gate example');
+ for(const name of ['',...exampleNames]){
+  const option=document.createElement('option');
+  option.value=name;
+  option.textContent=name?exampleLabel(name):'Choose an example';
+  examples.append(option);
+ }
+ const explanation=make('p','logic-example-description');
+ explanation.setAttribute('role','status');
+ const loadExampleButton=textButton('Load example',loadExample);
+ function describe(){
+  const selected=examples.value;
+  const running=runningExample
+   ? 'The diagram is running the '+exampleLabel(runningExample)+' example. '+exampleDescription(runningExample)+' Toggle the inputs to try it.'
+   : circuit?'Running a custom circuit.':'Simulation stopped.';
+  const preview=selected&&selected!==runningExample
+   ? ' Previewing the '+exampleLabel(selected)+' example. '+exampleDescription(selected)+' Select Load example to show it in the diagram.'
+   : '';
+  explanation.textContent=running+preview;
+  loadExampleButton.disabled=!selected;
+ }
+ examples.addEventListener('change',describe);
+ async function loadExample(){
+  const choice=examples.value;
+  if(!exampleNames.includes(choice)||busy||!valid())return;
+  const op=operations.begin('load');
+  if(!op)return;
+  busy=true;
+  const edit=state.edits;
+  try{
+   if(state.dirty&&!await host.ui.confirm('Discard unsaved circuit changes?',{
+    title:'Unsaved changes',confirmLabel:'Discard changes',cancelLabel:'Keep editing',danger:true,signal:host.signal
+   }))return;
+   if(!valid())return;
+   if(state.edits!==edit||examples.value!==choice){
+    tell('The editor or selected example changed while confirming. Try again.');
+    return;
+   }
+   const previous=editor.value;
+   editor.value=JSON.stringify(exampleCircuit(choice),null,2);
+   if(!run()){editor.value=previous;return;}
+   if(!op.current()||!op.setDocument(null))return;
+   clearTruth();
+   clearProjectWatch();
+   clearRecovery();
+   state.path=null;
+   state.version=null;
+   w.launchContext=null;
+   state.edits++;
+   state.dirty=true;
+   const fileNames={
+    HALF_ADDER:'Half-adder',FULL_ADDER:'Full-adder',MULTIPLEXER:'Multiplexer',
+    RIPPLE_ADDER:'Ripple-adder',COMPARATOR:'Comparator',DECODER:'Decoder',MUX4:'4-to-1-multiplexer'
+   };
+   path.value='/'+(fileNames[choice]||choice)+'.logic.json';
+   suggestTruthPath(path.value);
+   w.title=exampleLabel(choice)+' example — Digital Logic';
+  }catch(e){
+   tell('Could not load example: '+e.message);
+  }finally{
+   busy=false;
+   op.finish();
+  }
+ }
  const truthDetails=document.createElement('details'),truthSummary=make('summary','','Truth table'),truthOutput=make('div','logic-truth-output'),truthButton=textButton('Calculate truth table',truthTable),truthPath=appInput('Truth table save path','/Truth-table.csv'),truthSave=textButton('Save truth table CSV',saveTruth),truthLocation=make('div','logic-toolbar');truthSave.disabled=true;truthLocation.append(truthPath,textButton('Choose truth table folder',truthFolder),truthSave);truthOutput.setAttribute('aria-live','polite');truthDetails.append(truthSummary,make('p','logic-note','Calculates from the current circuit draft. X means an undefined signal.'),truthButton,truthOutput,truthWarning,truthLocation);
  const location=document.createElement('details'),summary=make('summary','','Save location'),locations=make('div','logic-toolbar');locations.append(path,textButton('Choose folder',folder));location.append(summary,locations);
  const openButton=textButton('Open from My files',()=>open()),saveButton=textButton('Save to My files',()=>save()),saveAsButton=textButton('Save As',saveAs);
  const unbind=[operations.bindControl(openButton),operations.bindControl(saveButton),operations.bindControl(saveAsButton),operations.bindControl(truthSave,{disabled:()=>truthCSV===null})];
- bar.append(examples,textButton('Load example',loadExample),openButton,retry,saveButton,saveAsButton,textButton('Run',run),textButton('Stop',()=>{stop();tell('Simulation stopped.') }));
+ bar.append(examples,loadExampleButton,openButton,retry,saveButton,saveAsButton,textButton('Run',run),textButton('Stop',()=>{stop();describe();tell('Simulation stopped.') }));
  const note=make('p','logic-note','Toggle an input to test the circuit. For multi-bit inputs, enter binary digits and select Set.');
  if(host.commands){const unregister=host.commands.register({id:'truth-table',description:'Calculate the current circuit draft as a simulated one-bit combinational truth table.',parameters:{type:'object',additionalProperties:false}},async args=>{if(!valid()||!body.isConnected)throw Error('The circuit window is unavailable.');if(busy)throw Error('Wait for the current file operation.');if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).length)throw Error('This command accepts no arguments.');const source=editor.value,serial=truthSerial+1;await truthTable();if(!valid()||truthSerial!==serial||editor.value!==source)throw Error('The circuit changed while calculating. Try again.');if(!truthCSV)throw Error(truthOutput.textContent||'Could not calculate the truth table.');const rows=[...truthOutput.querySelectorAll('tr')].map(row=>[...row.children].map(cell=>cell.textContent));return {columns:rows[0],rows:rows.slice(1),diagramMatchesDraft:!!circuit&&runningSource===source,note:'Digital simulation only; not hardware validation.'};});host.onDispose(unregister);}
  const content=make('div','logic-content');
